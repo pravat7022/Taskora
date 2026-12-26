@@ -7,100 +7,107 @@
 <title>Taskora</title>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin:0; padding:0; box-sizing:border-box; }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #f5f7fb;
-  color: #17233d;
+  font-family:Arial,sans-serif;
+  background:#f5f7fb;
+  color:#17233d;
 }
 
 .screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-  text-align: center;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  text-align:center;
 }
 
-#login {
-  display: none;
-}
+#login { display:none; }
 
 .logo {
-  width: 220px;
-  max-width: 85%;
-  height: auto;
-  object-fit: contain;
-  margin-bottom: 25px;
+  width:220px;
+  max-width:85%;
+  height:auto;
+  object-fit:contain;
+  margin-bottom:25px;
 }
 
 .loader {
-  width: 170px;
-  height: 6px;
-  background: #dce3ee;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 30px;
+  width:170px;
+  height:6px;
+  background:#dce3ee;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:30px;
 }
 
 .loader span {
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: #f39a32;
-  animation: loading 1.5s infinite;
+  display:block;
+  width:40%;
+  height:100%;
+  background:#f39a32;
+  animation:loading 1.5s infinite;
 }
 
 @keyframes loading {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(300%); }
+  from { transform:translateX(-100%); }
+  to { transform:translateX(300%); }
 }
 
-h1 {
-  margin-bottom: 12px;
-  color: #173d78;
-}
-
-p {
-  color: #667085;
-  margin-bottom: 25px;
-}
+h1 { margin-bottom:12px; color:#173d78; }
+p { color:#667085; margin-bottom:20px; }
 
 .login-card {
-  width: 100%;
-  max-width: 380px;
-  background: white;
-  padding: 28px;
-  border-radius: 18px;
-  box-shadow: 0 8px 30px #17233d12;
+  width:100%;
+  max-width:380px;
+  background:white;
+  padding:28px;
+  border-radius:18px;
+  box-shadow:0 8px 30px #17233d12;
 }
 
 .login-card input {
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  border: 1px solid #d8dfeb;
-  border-radius: 9px;
-  font-size: 16px;
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border:1px solid #d8dfeb;
+  border-radius:9px;
+  font-size:16px;
 }
 
 .login-card button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 9px;
-  background: #174b91;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:none;
+  border-radius:9px;
+  background:#174b91;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.google-btn {
+  background:#fff !important;
+  color:#174b91 !important;
+  border:1px solid #d8dfeb !important;
+}
+
+.link {
+  color:#174b91;
+  cursor:pointer;
+  margin-top:18px;
+  display:block;
+}
+
+#message {
+  margin-top:15px;
+  font-size:14px;
+  overflow-wrap:anywhere;
 }
 </style>
 </head>
@@ -108,12 +115,9 @@ p {
 <body>
 
 <section id="splash" class="screen">
-  <img
-    class="logo"
+  <img class="logo"
     src="a_clean_modern_professional_vector_logo_design_o.png"
-    alt="Taskora Logo"
-  >
-
+    alt="Taskora Logo">
   <div class="loader"><span></span></div>
   <p style="margin-top:15px;">Loading Taskora...</p>
 </section>
@@ -123,24 +127,104 @@ p {
     <h1>Welcome to Taskora</h1>
     <p>Connect • Work • Grow</p>
 
-    <input type="email" placeholder="Email address">
-    <input type="password" placeholder="Password">
+    <input id="email" type="email"
+      placeholder="Email address" autocomplete="email">
 
-    <button onclick="showMessage()">Login</button>
-    <p id="message" style="margin-top:15px;"></p>
+    <input id="password" type="password"
+      placeholder="Password" autocomplete="current-password">
+
+    <button onclick="emailLogin()">Login with Email</button>
+
+    <span class="link" onclick="emailSignup()">
+      Create New Account
+    </span>
+
+    <button class="google-btn" onclick="googleLogin()">
+      Continue with Google
+    </button>
+
+    <p id="message"></p>
   </div>
 </section>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBxLwDTkORDvWZqIBd6f35rr20RNNAOgDY",
+  authDomain: "taskora-c8a75.firebaseapp.com",
+  projectId: "taskora-c8a75",
+  storageBucket: "taskora-c8a75.firebasestorage.app",
+  messagingSenderId: "179096853310",
+  appId: "1:179096853310:web:0d982c4f4393ae35ceaa6f",
+  measurementId: "G-TQ56NW5TSM"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
 setTimeout(function() {
   document.getElementById("splash").style.display = "none";
   document.getElementById("login").style.display = "flex";
 }, 2500);
 
-function showMessage() {
-  document.getElementById("message").textContent =
-    "Login system will be connected in the next phase.";
+function showMessage(message) {
+  document.getElementById("message").textContent = message;
 }
+
+function getCredentials() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showMessage("Please enter email and password.");
+    return null;
+  }
+
+  return { email, password };
+}
+
+async function emailLogin() {
+  const data = getCredentials();
+  if (!data) return;
+
+  try {
+    showMessage("Logging in...");
+    await auth.signInWithEmailAndPassword(data.email, data.password);
+  } catch(error) {
+    showMessage(error.message);
+  }
+}
+
+async function emailSignup() {
+  const data = getCredentials();
+  if (!data) return;
+
+  try {
+    showMessage("Creating your account...");
+    await auth.createUserWithEmailAndPassword(
+      data.email, data.password
+    );
+  } catch(error) {
+    showMessage(error.message);
+  }
+}
+
+async function googleLogin() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
+  } catch(error) {
+    showMessage(error.message);
+  }
+}
+
+auth.onAuthStateChanged(function(user) {
+  if (user) {
+    showMessage("Welcome! Login successful: " + user.email);
+  }
+});
 </script>
 
 </body>
