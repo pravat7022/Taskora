@@ -25,13 +25,9 @@ body {
   text-align:center;
 }
 
-#login { display:none; }
-
 .logo {
   width:220px;
   max-width:85%;
-  height:auto;
-  object-fit:contain;
   margin-bottom:25px;
 }
 
@@ -60,25 +56,26 @@ body {
 h1 { margin-bottom:12px; color:#173d78; }
 p { color:#667085; margin-bottom:20px; }
 
-.login-card {
+.card {
   width:100%;
-  max-width:380px;
+  max-width:420px;
   background:white;
   padding:28px;
   border-radius:18px;
   box-shadow:0 8px 30px #17233d12;
 }
 
-.login-card input {
+input, select {
   width:100%;
   padding:14px;
-  margin:10px 0;
+  margin:9px 0;
   border:1px solid #d8dfeb;
   border-radius:9px;
   font-size:16px;
+  background:white;
 }
 
-.login-card button {
+button {
   width:100%;
   padding:14px;
   margin-top:12px;
@@ -92,9 +89,9 @@ p { color:#667085; margin-bottom:20px; }
 }
 
 .google-btn {
-  background:#fff !important;
-  color:#174b91 !important;
-  border:1px solid #d8dfeb !important;
+  background:white;
+  color:#174b91;
+  border:1px solid #d8dfeb;
 }
 
 .link {
@@ -108,6 +105,27 @@ p { color:#667085; margin-bottom:20px; }
   margin-top:15px;
   font-size:14px;
   overflow-wrap:anywhere;
+}
+
+#login, #profile, #dashboard { display:none; }
+
+.field-label {
+  display:block;
+  text-align:left;
+  font-size:14px;
+  font-weight:bold;
+  color:#344563;
+  margin-top:12px;
+}
+
+.small {
+  font-size:13px;
+  line-height:1.5;
+}
+
+.logout {
+  background:#eef2f8;
+  color:#174b91;
 }
 </style>
 </head>
@@ -123,7 +141,7 @@ p { color:#667085; margin-bottom:20px; }
 </section>
 
 <section id="login" class="screen">
-  <div class="login-card">
+  <div class="card">
     <h1>Welcome to Taskora</h1>
     <p>Connect • Work • Grow</p>
 
@@ -147,8 +165,87 @@ p { color:#667085; margin-bottom:20px; }
   </div>
 </section>
 
+<section id="profile" class="screen">
+  <div class="card">
+    <h1>Student Profile Setup</h1>
+    <p>Tell us a little about yourself.</p>
+
+    <form id="profileForm">
+      <label class="field-label" for="fullName">Full Name *</label>
+      <input id="fullName" required maxlength="80"
+        placeholder="Enter your full name">
+
+      <label class="field-label" for="ageGroup">Age Group *</label>
+      <select id="ageGroup" required>
+        <option value="">Select age group</option>
+        <option>13–15</option>
+        <option>16–17</option>
+        <option>18–24</option>
+        <option>25–34</option>
+        <option>35+</option>
+      </select>
+
+      <label class="field-label" for="mobile">Mobile Number (optional)</label>
+      <input id="mobile" type="tel" maxlength="20"
+        placeholder="Enter mobile number">
+
+      <label class="field-label" for="country">Country *</label>
+      <input id="country" required value="India"
+        placeholder="Country">
+
+      <label class="field-label" for="state">State *</label>
+      <input id="state" required placeholder="State">
+
+      <label class="field-label" for="city">City *</label>
+      <input id="city" required placeholder="City">
+
+      <label class="field-label" for="college">College / Institution *</label>
+      <input id="college" required maxlength="120"
+        placeholder="College or institution name">
+
+      <label class="field-label" for="course">Course *</label>
+      <input id="course" required maxlength="100"
+        placeholder="Example: B.Com">
+
+      <label class="field-label" for="education">Education Level *</label>
+      <select id="education" required>
+        <option value="">Select education level</option>
+        <option>School</option>
+        <option>Higher Secondary</option>
+        <option>Undergraduate</option>
+        <option>Postgraduate</option>
+        <option>Other</option>
+      </select>
+
+      <p class="small">
+        Account Type: Student
+      </p>
+
+      <button type="submit" id="saveProfile">
+        Save Student Profile
+      </button>
+    </form>
+
+    <p id="profileMessage"></p>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</section>
+
+<section id="dashboard" class="screen">
+  <div class="card">
+    <h1>Welcome to Taskora!</h1>
+    <p id="studentWelcome">Your student account is ready.</p>
+    <h2 style="color:#173d78;margin:20px 0;">
+      Student Dashboard
+    </h2>
+    <p>More student features will be added in the next phase.</p>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</section>
+
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -162,12 +259,17 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 
-setTimeout(function() {
-  document.getElementById("splash").style.display = "none";
-  document.getElementById("login").style.display = "flex";
-}, 2500);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function showScreen(screenId) {
+  ["splash", "login", "profile", "dashboard"].forEach(id => {
+    document.getElementById(id).style.display = "none";
+  });
+
+  document.getElementById(screenId).style.display = "flex";
+}
 
 function showMessage(message) {
   document.getElementById("message").textContent = message;
@@ -220,11 +322,98 @@ async function googleLogin() {
   }
 }
 
-auth.onAuthStateChanged(function(user) {
-  if (user) {
-    showMessage("Welcome! Login successful: " + user.email);
+auth.onAuthStateChanged(async function(user) {
+  if (!user) {
+    showScreen("login");
+    return;
+  }
+
+  showScreen("splash");
+
+  try {
+    const profileRef = db.collection("users").doc(user.uid);
+    const profileSnap = await profileRef.get();
+
+    if (profileSnap.exists && profileSnap.data().profileComplete === true) {
+      const profile = profileSnap.data();
+      document.getElementById("studentWelcome").textContent =
+        "Welcome, " + profile.fullName + "!";
+      showScreen("dashboard");
+    } else {
+      document.getElementById("fullName").value =
+        user.displayName || "";
+      showScreen("profile");
+    }
+  } catch(error) {
+    showScreen("profile");
+    document.getElementById("profileMessage").textContent =
+      "Could not load profile: " + error.message;
   }
 });
+
+document.getElementById("profileForm").addEventListener(
+  "submit", async function(event) {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+    if (!user) {
+      document.getElementById("profileMessage").textContent =
+        "Please login first.";
+      return;
+    }
+
+    const saveButton = document.getElementById("saveProfile");
+    const message = document.getElementById("profileMessage");
+
+    const profile = {
+      uid: user.uid,
+      email: user.email || "",
+      accountType: "Student",
+      fullName: document.getElementById("fullName").value.trim(),
+      ageGroup: document.getElementById("ageGroup").value,
+      mobile: document.getElementById("mobile").value.trim(),
+      country: document.getElementById("country").value.trim(),
+      state: document.getElementById("state").value.trim(),
+      city: document.getElementById("city").value.trim(),
+      college: document.getElementById("college").value.trim(),
+      course: document.getElementById("course").value.trim(),
+      educationLevel: document.getElementById("education").value,
+      profileComplete: true,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (!profile.fullName || !profile.ageGroup ||
+        !profile.country || !profile.state || !profile.city ||
+        !profile.college || !profile.course ||
+        !profile.educationLevel) {
+      message.textContent = "Please complete all required fields.";
+      return;
+    }
+
+    try {
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+      message.textContent = "";
+
+      await db.collection("users").doc(user.uid).set(profile, {
+        merge: true
+      });
+
+      document.getElementById("studentWelcome").textContent =
+        "Welcome, " + profile.fullName + "!";
+
+      showScreen("dashboard");
+    } catch(error) {
+      message.textContent = "Could not save profile: " + error.message;
+      saveButton.disabled = false;
+      saveButton.textContent = "Save Student Profile";
+    }
+  }
+);
+
+async function logout() {
+  await auth.signOut();
+}
 </script>
 
 </body>
