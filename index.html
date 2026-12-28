@@ -343,7 +343,9 @@ function showLoginScreen(){
 function showCreateScreen(){
   showScreen("createAccount");
 }
-
+function showForgotScreen(){
+  showScreen("forgotPassword");
+}
 async function handleLogin(){
   const identity = $("loginIdentity").value.trim();
   const password = $("loginPassword").value;
