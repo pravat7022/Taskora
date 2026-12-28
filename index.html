@@ -327,11 +327,95 @@ const $=id=>document.getElementById(id);
 const money=value=>{const n=Number(value||0);return "₹"+(Number.isFinite(n)?n.toLocaleString("en-IN"):"0")};
 function showScreen(id){["splash","login","profileSetup","app"].forEach(x=>$(x).style.display="none");$(id).style.display=id==="app"?"block":"flex";}
 function showMessage(text){$("message").textContent=text;}
-function getCredentials(){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){showMessage("Please enter email and password.");return null;}return{email,password};}
-async function emailLogin(){const d=getCredentials();if(!d)return;try{showMessage("Logging in...");await auth.signInWithEmailAndPassword(d.email,d.password);}catch(e){showMessage(e.message);}}
-async function emailSignup(){const d=getCredentials();if(!d)return;try{showMessage("Creating account...");await auth.createUserWithEmailAndPassword(d.email,d.password);}catch(e){showMessage(e.message);}}
-async function googleLogin(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}catch(e){showMessage(e.message);}}
-async function logout(){try{await auth.signOut();}catch(e){alert("Could not log out: "+e.message);}}
+
+function showLoginScreen(){
+  showScreen("login");
+}
+
+function showCreateScreen(){
+  showScreen("createAccount");
+}
+
+async function handleLogin(){
+  const identity = $("loginIdentity").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!identity || !password){
+    showMessage("Please enter your email/phone and password.");
+    return;
+  }
+
+  try{
+    showMessage("Logging in...");
+
+    if(identity.includes("@")){
+      await auth.signInWithEmailAndPassword(identity,password);
+    }else{
+      showMessage("Phone login setup is required. Please use your email for now.");
+    }
+  }catch(e){
+    showMessage(e.message);
+  }
+}
+
+async function createTaskoraAccount(){
+  const name = $("regName").value.trim();
+  const email = $("regEmail").value.trim();
+  const phone = $("regPhone").value.trim();
+  const password = $("regPassword").value;
+  const confirmPassword = $("regConfirmPassword").value;
+
+  if(!name || !email || !phone || !password || !confirmPassword){
+    $("registerMessage").textContent = "Please fill in all fields.";
+    return;
+  }
+
+  if(password !== confirmPassword){
+    $("registerMessage").textContent = "Passwords do not match.";
+    return;
+  }
+
+  if(password.length < 6){
+    $("registerMessage").textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  try{
+    $("registerMessage").textContent = "Creating account...";
+
+    const result = await auth.createUserWithEmailAndPassword(email,password);
+
+    await result.user.updateProfile({
+      displayName:name
+    });
+
+    await db.collection("users").doc(result.user.uid).set({
+      fullName:name,
+      email:email,
+      mobile:phone,
+      profileComplete:false,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+
+  }catch(e){
+    $("registerMessage").textContent = e.message;
+  }
+}
+
+async function googleLogin(){
+  try{
+    await auth.signInWithPopup(
+      new firebase.auth.GoogleAuthProvider()
+    );
+  }catch(e){
+    showMessage(e.message);
+    if($("registerMessage")){
+      $("registerMessage").textContent = e.message;
+    }
+  }
+}
+  
+  async function logout(){try{await auth.signOut();}catch(e){alert("Could not log out: "+e.message);}}
 
 auth.onAuthStateChanged(async user=>{
   currentUser=user;
