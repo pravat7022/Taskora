@@ -422,6 +422,31 @@ async function googleLogin(){
     }
   }
 }
+ 
+async function sendResetOTP(){
+  const identity = $("resetIdentity").value.trim();
+  const msg = $("forgotMessage");
+
+  if(!identity){
+    msg.textContent = "Please enter your email address.";
+    return;
+  }
+
+  if(!identity.includes("@")){
+    msg.textContent = "For phone recovery, phone verification setup is required. Please enter your email.";
+    return;
+  }
+
+  try{
+    msg.textContent = "Sending password reset link...";
+
+    await auth.sendPasswordResetEmail(identity);
+
+    msg.textContent = "Password reset link sent! Check your email inbox.";
+  }catch(e){
+    msg.textContent = e.message;
+  }
+}
   
   async function logout(){try{await auth.signOut();}catch(e){alert("Could not log out: "+e.message);}}
 
