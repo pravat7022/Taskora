@@ -326,7 +326,7 @@ let selectedCategory="All", selectedMyStatus="applied";
 const $=id=>document.getElementById(id);
 const money=value=>{const n=Number(value||0);return "₹"+(Number.isFinite(n)?n.toLocaleString("en-IN"):"0")};
 function showScreen(id){
-  ["splash","login","createAccount","forgotPassword","otpScreen","resetPassword","profileSetup","app"].forEach(x=>{
+  ["splash","login","createAccount","forgotPassword","otpScreen","resetPasswordScreen","profileSetup","app"].forEach(x=>{
     const screen=$(x);
     if(screen) screen.style.display="none";
   });
