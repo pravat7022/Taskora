@@ -325,8 +325,16 @@ let currentUser=null, currentProfile={}, allTasks=[], myApplications=[];
 let selectedCategory="All", selectedMyStatus="applied";
 const $=id=>document.getElementById(id);
 const money=value=>{const n=Number(value||0);return "₹"+(Number.isFinite(n)?n.toLocaleString("en-IN"):"0")};
-function showScreen(id){["splash","login","profileSetup","app"].forEach(x=>$(x).style.display="none");$(id).style.display=id==="app"?"block":"flex";}
-function showMessage(text){$("message").textContent=text;}
+function showScreen(id){
+  ["splash","login","createAccount","forgotPassword","otpScreen","resetPassword","profileSetup","app"].forEach(x=>{
+    const screen=$(x);
+    if(screen) screen.style.display="none";
+  });
+
+  const target=$(id);
+  if(target) target.style.display=id==="app"?"block":"flex";
+}
+  function showMessage(text){$("message").textContent=text;}
 
 function showLoginScreen(){
   showScreen("login");
