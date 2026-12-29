@@ -421,37 +421,60 @@ async function sendPhoneOTP(){
   }
 }
 async function createTaskoraAccount(){
+
   const name = $("regName").value.trim();
   const email = $("regEmail").value.trim();
   const phone = $("regPhone").value.trim();
   const password = $("regPassword").value;
   const confirmPassword = $("regConfirmPassword").value;
+  const otp = $("regOTP").value.trim();
+  const msg = $("registerMessage");
 
-  if(!name || !email || !phone || !password || !confirmPassword){
-    $("registerMessage").textContent = "Please fill in all fields.";
+  if(!name || !email || !phone || !password || !confirmPassword || !otp){
+    msg.textContent = "Please fill in all fields and enter OTP.";
     return;
   }
 
   if(password !== confirmPassword){
-    $("registerMessage").textContent = "Passwords do not match.";
+    msg.textContent = "Passwords do not match.";
     return;
   }
 
   if(password.length < 6){
-    $("registerMessage").textContent = "Password must be at least 6 characters.";
+    msg.textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  if(!phoneConfirmationResult){
+    msg.textContent = "Please request phone OTP first.";
     return;
   }
 
   try{
-    $("registerMessage").textContent = "Creating account...";
+    msg.textContent = "Verifying phone OTP...";
 
-    const result = await auth.createUserWithEmailAndPassword(email,password);
+    const phoneResult = await phoneConfirmationResult.confirm(otp);
+    const phoneCredential = firebase.auth.PhoneAuthProvider.credential(
+      phoneConfirmationResult.verificationId,
+      otp
+    );
 
-    await result.user.updateProfile({
+    const phoneUser = phoneResult.user;
+
+    const emailCredential = firebase.auth.EmailAuthProvider.credential(
+      email,
+      password
+    );
+
+    msg.textContent = "Creating your account...";
+
+    await phoneUser.linkWithCredential(emailCredential);
+
+    await phoneUser.updateProfile({
       displayName:name
     });
 
-    await db.collection("users").doc(result.user.uid).set({
+    await db.collection("users").doc(phoneUser.uid).set({
       fullName:name,
       email:email,
       mobile:phone,
@@ -459,8 +482,10 @@ async function createTaskoraAccount(){
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
 
+    msg.textContent = "Account created successfully!";
+
   }catch(e){
-    $("registerMessage").textContent = e.message;
+    msg.textContent = e.message;
   }
 }
 
