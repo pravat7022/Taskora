@@ -369,7 +369,43 @@ async function handleLogin(){
     showMessage(e.message);
   }
 }
+async function sendPhoneOTP(){
 
+  const phone = $("regPhone").value.trim();
+  const msg = $("registerMessage");
+
+  if(!phone.startsWith("+")){
+    msg.textContent = "Enter phone number with country code, e.g. +91";
+    return;
+  }
+
+  try{
+    msg.textContent = "Preparing phone verification...";
+
+    if(!recaptchaVerifier){
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+        "recaptcha-container",
+        { size: "normal" },
+        auth
+      );
+    }
+
+    await recaptchaVerifier.render();
+
+    phoneConfirmationResult =
+      await auth.signInWithPhoneNumber(phone, recaptchaVerifier);
+
+    msg.textContent = "OTP sent to your phone.";
+
+  }catch(error){
+    msg.textContent = error.message;
+
+    if(recaptchaVerifier){
+      recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  }
+}
 async function createTaskoraAccount(){
   const name = $("regName").value.trim();
   const email = $("regEmail").value.trim();
