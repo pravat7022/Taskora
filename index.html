@@ -322,7 +322,9 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 
 let currentUser=null, currentProfile={}, allTasks=[], myApplications=[];
-let selectedCategory="All", selectedMyStatus="applied";
+let phoneConfirmationResult = null;
+let recaptchaVerifier = null;
+  let selectedCategory="All", selectedMyStatus="applied";
 const $=id=>document.getElementById(id);
 const money=value=>{const n=Number(value||0);return "₹"+(Number.isFinite(n)?n.toLocaleString("en-IN"):"0")};
 function showScreen(id){
