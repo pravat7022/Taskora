@@ -414,12 +414,15 @@ async function sendPhoneOTP(){
 
     await recaptchaVerifier.render();
 
+    isCreatingTaskoraAccount = true;
+
     phoneConfirmationResult =
       await auth.signInWithPhoneNumber(phone, recaptchaVerifier);
 
     msg.textContent = "OTP sent to your phone.";
 
   }catch(error){
+    isCreatingTaskoraAccount = false;
     msg.textContent = error.message;
 
     if(recaptchaVerifier){
