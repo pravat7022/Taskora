@@ -538,26 +538,37 @@ async function sendResetOTP(){
   async function logout(){try{await auth.signOut();}catch(e){alert("Could not log out: "+e.message);}}
 
 auth.onAuthStateChanged(async user=>{
-  currentUser=user;
-  if(!user){currentProfile={};showScreen("login");return;}
-  showScreen("splash");
-  try{
-    const snap=await db.collection("users").doc(user.uid).get();
-    if(snap.exists&&snap.data().profileComplete===true){currentProfile=snap.data();showDashboard();}
-    else{$("fullName").value=user.displayName||"";showScreen("profileSetup");}
-  }catch(e){showScreen("profileSetup");$("profileMessage").textContent="Could not load profile: "+e.message;}
-});
 
-$("profileForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!currentUser){$("profileMessage").textContent="Please log in first.";return;}
-  const p={uid:currentUser.uid,email:currentUser.email||"",accountType:"Student",
-    fullName:$("fullName").value.trim(),ageGroup:$("ageGroup").value,mobile:$("mobile").value.trim(),
-    country:$("country").value.trim(),state:$("state").value.trim(),city:$("city").value.trim(),
-    college:$("college").value.trim(),course:$("course").value.trim(),educationLevel:$("education").value,
-    profileComplete:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  const btn=$("saveProfile");try{btn.disabled=true;btn.textContent="Saving...";
-    await db.collection("users").doc(currentUser.uid).set(p,{merge:true});currentProfile={...currentProfile,...p};showDashboard();
-  }catch(e){$("profileMessage").textContent="Could not save profile: "+e.message;btn.disabled=false;btn.textContent="Save Student Profile";}
+  currentUser = user;
+
+  if(isCreatingTaskoraAccount){
+    return;
+  }
+
+  if(!user){
+    currentProfile={};
+    showScreen("login");
+    return;
+  }
+
+  showScreen("splash");
+
+  try{
+    const snap = await db.collection("users").doc(user.uid).get();
+
+    if(snap.exists && snap.data().profileComplete === true){
+      currentProfile = snap.data();
+      showDashboard();
+    }else{
+      $("fullName").value = user.displayName || "";
+      showScreen("profileSetup");
+    }
+
+  }catch(e){
+    showScreen("profileSetup");
+    $("profileMessage").textContent = "Could not load profile: " + e.message;
+  }
+
 });
 
 function showDashboard(){showScreen("app");updateProfileUI();navigate("home");loadTasks();loadMyApplications();loadPayments();}
